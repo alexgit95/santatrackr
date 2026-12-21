@@ -1,0 +1,20 @@
+schema: spec-driven
+
+context: |
+  Application : suivi fictif du Pere Noel le 24 decembre (carte Leaflet, decomptes, etapes fictives).
+  Stack : Java 25, Spring Boot 4.x, JPA, Thymeleaf, Leaflet, PWA legere. SQLite (dev), PostgreSQL (prod).
+  Deploiement : Docker Compose (Dockerfile), cible Raspberry Pi arm64, derriere Cloudflare.
+  Aucune authentification applicative (pas de Spring Security). Pages publiques et /admin ouvertes.
+  Parcours : depart Nouvelle-Zelande, attente a Rovaniemi, 1 a 3 destinations reelles triees par heure
+  (est vers ouest), arrivee San Francisco a minuit Europe/Paris, capitales fictives figees, mode test.
+  Voir .github/copilot-instructions.md pour les regles de codage.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours

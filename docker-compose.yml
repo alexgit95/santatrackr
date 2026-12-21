@@ -1,0 +1,33 @@
+services:
+  app:
+    image: ${SANTATRACKR_IMAGE:-santatrackr:latest}
+    build: .
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/santatrackr
+      DB_USERNAME: ${DB_USERNAME:-santatrackr}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: santatrackr
+      POSTGRES_USER: ${DB_USERNAME:-santatrackr}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-santatrackr} -d santatrackr"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

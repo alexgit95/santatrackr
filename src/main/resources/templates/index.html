@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1026">
+    <title>Où est le Père Noël ?</title>
+    <link rel="manifest" th:href="@{/manifest.webmanifest}">
+    <link rel="icon" type="image/png" th:href="@{/icons/icon-192.png}">
+    <link rel="apple-touch-icon" th:href="@{/icons/icon-192.png}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div id="map"></div>
+
+<section id="panel" aria-live="polite">
+    <h1 id="status">Chargement...</h1>
+    <p id="place"></p>
+    <p id="countdown-label"></p>
+    <p id="countdown" class="countdown"></p>
+</section>
+
+<div id="toast" hidden></div>
+<button id="recenter" type="button" hidden>Recentrer</button>
+
+<div id="test-bar" hidden>
+    <strong>MODE TEST</strong>
+    <span id="sim-time"></span>
+    <button type="button" data-speed="1">x1</button>
+    <button type="button" data-speed="60">x60</button>
+    <button type="button" data-speed="600">x600</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script th:src="@{/js/tracker.js}"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration - Santatrackr</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+        fieldset { margin-bottom: 1rem; border: 1px solid #bbb; border-radius: .5rem; }
+        label { display: block; margin: .4rem 0; }
+        input { padding: .3rem; width: 100%; box-sizing: border-box; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem; }
+        .errors { background: #fde8e8; border: 1px solid #c0392b; padding: .5rem 1rem; border-radius: .5rem; }
+        .ok { background: #e6f6e6; border: 1px solid #2e7d32; padding: .5rem 1rem; border-radius: .5rem; }
+        .warn { background: #fff4d6; border: 1px solid #b8860b; padding: .5rem 1rem; border-radius: .5rem; }
+        button { padding: .6rem 1.2rem; font-size: 1rem; }
+    </style>
+</head>
+<body>
+<h1>Administration de la tournée</h1>
+<p>Renseignez 1 à 3 destinations réelles, du plus tôt au plus tard, d'est en ouest. Les heures sont en heure de Paris.</p>
+
+<p class="ok" th:if="${param.saved}">Tournée enregistrée.</p>
+<p class="warn" th:if="${started}">La tournée a déjà commencé : un nouvel enregistrement modifie le parcours en cours.</p>
+<div class="errors" th:if="${!errors.isEmpty()}">
+    <ul><li th:each="error : ${errors}" th:text="${error}"></li></ul>
+</div>
+
+<form method="post" th:action="@{/admin}" th:object="${form}">
+    <fieldset th:each="destination, status : *{destinations}">
+        <legend th:text="'Destination ' + ${status.count}"></legend>
+        <div class="grid">
+            <label>Lieu
+                <input type="text" maxlength="120" th:field="*{destinations[__${status.index}__].name}">
+            </label>
+            <label>Pays
+                <input type="text" maxlength="120" th:field="*{destinations[__${status.index}__].country}">
+            </label>
+            <label>Latitude
+                <input type="number" step="any" min="-90" max="90" th:field="*{destinations[__${status.index}__].latitude}">
+            </label>
+            <label>Longitude
+                <input type="number" step="any" min="-180" max="180" th:field="*{destinations[__${status.index}__].longitude}">
+            </label>
+            <label>Arrivée (Paris)
+                <input type="datetime-local" th:field="*{destinations[__${status.index}__].arrival}">
+            </label>
+        </div>
+    </fieldset>
+    <button type="submit">Enregistrer</button>
+</form>
+</body>
+</html>

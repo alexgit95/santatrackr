@@ -1,0 +1,28 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "tour_config" as tour_config {
+  * id : BIGINT <<PK, generated>>
+  --
+  * takeoff_offset_hours : INTEGER
+  * updated_at : TIMESTAMP (UTC)
+}
+
+entity "tour_stop" as tour_stop {
+  * id : BIGINT <<PK, generated>>
+  --
+  * stop_type : VARCHAR(10)  -- START | ANCHOR | FAKE | END
+  * name : VARCHAR(120)
+  * country : VARCHAR(120)
+  * latitude : DOUBLE
+  * longitude : DOUBLE
+  * arrival_time : TIMESTAMP (UTC)
+}
+
+note right of tour_stop
+  Parcours unique : étapes triées par arrival_time.
+  Pas de clé étrangère : tour_config ne contient
+  qu'une ligne de paramètres.
+end note
+@enduml
