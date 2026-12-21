@@ -2,6 +2,21 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.4] - 2026-12-21
+
+### Fixed
+- Démarrage en échec (`DuplicateKeyException ... TourStop with id '1'`) lors du réalignement du décollage ou d'un nouvel enregistrement sur SQLite : la suppression groupée des anciennes étapes laissait des entités périmées dans le contexte de persistance, en conflit avec les nouvelles (identifiants réutilisés par SQLite). Le contexte est désormais vidé entre la suppression et l'insertion. Test d'intégration ajouté sur SQLite.
+
+## [0.4.3] - 2026-12-21
+
+### Fixed
+- Une tournée enregistrée avec l'ancien délai (décollage 3 h avant la première destination) n'était pas mise à jour après le passage à 6 h. Au démarrage, l'application régénère désormais la timeline (destinations réelles conservées, nouveau tirage des escales fictives) si le décollage ne correspond pas au délai configuré. Plus besoin de ressaisir la tournée dans `/admin` pour ce cas.
+
+## [0.4.2] - 2026-12-21
+
+### Changed
+- L'écart visé entre deux escales passe de 5 à 2 minutes (environ 170 escales pour une tournée d'une destination, soit une escale toutes les 3 minutes en moyenne). Dans la fenêtre de 2 minutes, les villes à plus de 40° de latitude de la route sont refusées pour éviter les zigzags ; l'écart est alors plus long. La tournée déjà enregistrée garde l'ancien rythme : la ré-enregistrer dans `/admin`.
+
 ## [0.4.1] - 2026-12-21
 
 ### Changed

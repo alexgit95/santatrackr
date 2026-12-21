@@ -18,6 +18,10 @@ Le système SHALL fixer le décollage de Nouvelle-Zélande 6 heures avant l'heur
 - **WHEN** la première destination est à 20:00 heure de Paris
 - **THEN** le décollage est à 14:00 heure de Paris
 
+#### Scenario: Tournée enregistrée avec un ancien délai
+- **WHEN** l'application démarre et que le décollage enregistré n'est pas à 6 heures de la première destination
+- **THEN** la timeline est régénérée à partir des destinations réelles conservées
+
 ### Requirement: Capitales fictives figées
 Le système SHALL tirer au sort les capitales intermédiaires une seule fois à l'enregistrement et les persister avec nom, pays, coordonnées et heure d'arrivée.
 
@@ -41,11 +45,11 @@ Le système SHALL choisir pour chaque segment des capitales dont la longitude es
 - **THEN** le segment ne contient aucune étape fictive
 
 ### Requirement: Fréquence des escales
-Le système SHALL viser un écart maximal de 5 minutes entre deux étapes consécutives et SHALL tolérer un écart supérieur uniquement là où aucune ville candidate n'existe dans le corridor du trajet.
+Le système SHALL viser un écart maximal de 2 minutes entre deux étapes consécutives et SHALL tolérer un écart supérieur uniquement là où aucune ville candidate n'existe dans le corridor du trajet.
 
 #### Scenario: Zone dense
 - **WHEN** des villes candidates existent le long du trajet
-- **THEN** deux étapes consécutives sont espacées d au plus 5 minutes
+- **THEN** deux étapes consécutives sont espacées d'au plus 2 minutes
 
 #### Scenario: Zone sans ville
 - **WHEN** aucune ville candidate n'existe sur un tronçon (océan)

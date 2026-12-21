@@ -114,7 +114,7 @@ class TourTimelineGeneratorTest {
     }
 
     @Test
-    void stopsAreAlmostAlwaysAtMostFiveMinutesApartBetweenNewZealandAndFirstAnchor() {
+    void stopsAreAlmostAlwaysAtMostTwoMinutesApartBetweenNewZealandAndFirstAnchor() {
         int gaps = 0;
         int tooLong = 0;
         for (int seed = 0; seed < 30; seed++) {
@@ -133,7 +133,7 @@ class TourTimelineGeneratorTest {
                         timeline.get(i).getName()).isLessThanOrEqualTo(40);
             }
         }
-        assertThat(tooLong).isLessThanOrEqualTo(gaps / 4);
+        assertThat(tooLong).isLessThanOrEqualTo(gaps / 2);
     }
 
     @Test

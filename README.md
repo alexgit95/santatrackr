@@ -7,7 +7,7 @@ Application publique de suivi fictif du Père Noël le soir du 24 décembre : ca
 - Avant le décollage (6 h avant la première heure) : « le Père Noël prépare son traîneau » à Rovaniemi.
 - Départ de Nouvelle-Zélande, déplacement d'est en ouest, arrivée à San Francisco à minuit (heure de Paris).
 - Les destinations réelles sont atteintes à l'heure exacte saisie ; les escales intermédiaires (capitales et grandes villes) sont tirées au sort une seule fois à l'enregistrement et figées en base.
-- Le générateur vise une escale au maximum toutes les 5 minutes. Cet écart peut être dépassé là où aucune ville n'existe (traverse de l'Atlantique, par exemple).
+- Le générateur vise une escale au maximum toutes les 2 minutes. Cet écart peut être dépassé là où aucune ville n'existe (traverse de l'Atlantique, par exemple).
 
 ## Administration (`/admin`)
 
@@ -18,7 +18,7 @@ Saisie de 1 à 3 destinations (nom, pays, latitude, longitude, heure en Europe/P
 - toutes à l'est de San Francisco (longitude > -122,4194) ;
 - dernière arrivée avant minuit (Paris) du jour de la dernière destination.
 
-Chaque enregistrement régénère la timeline (nouveau tirage des capitales fictives).
+Chaque enregistrement régénère la timeline (nouveau tirage des capitales fictives). Au démarrage, une tournée dont le décollage ne correspond pas au délai configuré (6 h) est régénérée automatiquement ; les destinations réelles sont conservées.
 
 ## Page publique (`/`)
 

@@ -18,11 +18,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class TourTimelineGenerator {
 
-    /** Corridors de latitude essayés tour à tour ; le dernier accepte n'importe quelle latitude. */
+    /** Dans la fenêtre de 2 minutes, on refuse les villes trop éloignées de la route. */
+    private static final double[] WINDOW_TOLERANCES = {12, 18, 25, 40};
+    /** Corridors de latitude essayés tour à tour hors fenêtre ; le dernier accepte n'importe quelle latitude. */
     private static final double[] LATITUDE_TOLERANCES = {12, 18, 25, 40, 180};
     private static final double LONGITUDE_MARGIN = 0.3;
     /** Écart maximal visé entre deux escales consécutives. */
-    public static final long MAX_GAP_MINUTES = 5;
+    public static final long MAX_GAP_MINUTES = 2;
 
     private final CapitalCatalog catalog;
 
@@ -100,7 +102,7 @@ public class TourTimelineGenerator {
     private Capital nextCapital(List<Capital> pool, Set<String> used, Random random, TourStop from, TourStop to,
                                 double current, double step) {
         double lonTo = to.getLongitude();
-        for (double tolerance : LATITUDE_TOLERANCES) {
+        for (double tolerance : WINDOW_TOLERANCES) {
             List<Capital> window = pool.stream()
                     .filter(c -> c.longitude() < current - LONGITUDE_MARGIN && c.longitude() >= current - step)
                     .filter(c -> c.longitude() > lonTo + LONGITUDE_MARGIN)

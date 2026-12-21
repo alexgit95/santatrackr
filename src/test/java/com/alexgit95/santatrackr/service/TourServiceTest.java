@@ -3,6 +3,7 @@ package com.alexgit95.santatrackr.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -11,6 +12,8 @@ import com.alexgit95.santatrackr.model.TourConfig;
 import com.alexgit95.santatrackr.model.TourStop;
 import com.alexgit95.santatrackr.repository.TourConfigRepository;
 import com.alexgit95.santatrackr.repository.TourStopRepository;
+import jakarta.persistence.EntityManager;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -31,9 +34,11 @@ class TourServiceTest {
     private TourConfigRepository configRepository;
     @Mock
     private TourTimelineGenerator generator;
+    @Mock
+    private EntityManager entityManager;
 
     private TourService service() {
-        return new TourService(stopRepository, configRepository, generator);
+        return new TourService(stopRepository, configRepository, generator, entityManager);
     }
 
     private static TourStop stop(StopType type, Instant arrival) {
@@ -49,8 +54,9 @@ class TourServiceTest {
 
         service().replace(anchors, NOW);
 
-        InOrder order = inOrder(stopRepository);
+        InOrder order = inOrder(stopRepository, entityManager);
         order.verify(stopRepository).deleteAllInBatch();
+        order.verify(entityManager).clear();
         order.verify(stopRepository).saveAll(timeline);
     }
 
@@ -103,5 +109,44 @@ class TourServiceTest {
         when(stopRepository.findAllByOrderByArrivalTimeAsc()).thenReturn(List.of());
 
         assertThat(service().isStarted(NOW)).isFalse();
+    }
+
+    @Test
+    void realignTakeoffKeepsTourWhenTakeoffIsSixHoursBeforeFirstAnchor() {
+        Instant anchor = NOW.plus(Duration.ofHours(10));
+        when(stopRepository.findAllByOrderByArrivalTimeAsc()).thenReturn(List.of(
+                stop(StopType.START, anchor.minus(Duration.ofHours(6))), stop(StopType.ANCHOR, anchor),
+                stop(StopType.END, anchor.plus(Duration.ofHours(3)))));
+
+        assertThat(service().realignTakeoff(NOW)).isFalse();
+
+        verify(stopRepository, never()).deleteAllInBatch();
+    }
+
+    @Test
+    void realignTakeoffRegeneratesTourSavedWithAnOlderDelay() {
+        Instant anchor = NOW.plus(Duration.ofHours(10));
+        TourStop real = new TourStop(StopType.ANCHOR, "Paris", "France", 48.8, 2.3, anchor);
+        when(stopRepository.findAllByOrderByArrivalTimeAsc()).thenReturn(List.of(
+                stop(StopType.START, anchor.minus(Duration.ofHours(3))), real,
+                stop(StopType.END, anchor.plus(Duration.ofHours(3)))));
+        List<TourStop> timeline = List.of(stop(StopType.START, anchor.minus(Duration.ofHours(6))), real);
+        when(generator.generate(List.of(new AnchorInput("Paris", "France", 48.8, 2.3, anchor))))
+                .thenReturn(timeline);
+        when(configRepository.findAll()).thenReturn(List.of());
+
+        assertThat(service().realignTakeoff(NOW)).isTrue();
+
+        verify(stopRepository).deleteAllInBatch();
+        verify(stopRepository).saveAll(timeline);
+    }
+
+    @Test
+    void realignTakeoffDoesNothingWithoutAnchors() {
+        when(stopRepository.findAllByOrderByArrivalTimeAsc()).thenReturn(List.of());
+
+        assertThat(service().realignTakeoff(NOW)).isFalse();
+
+        verify(stopRepository, never()).deleteAllInBatch();
     }
 }
