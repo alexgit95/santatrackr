@@ -1,7 +1,8 @@
 services:
   app:
-    image: ${SANTATRACKR_IMAGE:-santatrackr:latest}
-    build: .
+    # Image publiée par la GitHub Action ; pour construire en local : docker-compose.build.yml
+    image: ${SANTATRACKR_IMAGE:?SANTATRACKR_IMAGE est obligatoire (ex. moncompte/santatrackr:latest)}
+    pull_policy: always
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod

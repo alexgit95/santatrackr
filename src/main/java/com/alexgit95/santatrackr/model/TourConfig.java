@@ -38,6 +38,10 @@ public class TourConfig {
         return takeoffOffsetHours;
     }
 
+    public void setTakeoffOffsetHours(int takeoffOffsetHours) {
+        this.takeoffOffsetHours = takeoffOffsetHours;
+    }
+
     public Instant getUpdatedAt() {
         return updatedAt;
     }

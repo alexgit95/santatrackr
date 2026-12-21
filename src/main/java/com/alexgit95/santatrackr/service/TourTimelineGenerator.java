@@ -18,10 +18,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class TourTimelineGenerator {
 
-    private static final double[] LATITUDE_TOLERANCES = {12, 18, 25};
-    private static final double LONGITUDE_MARGIN = 0.5;
-    private static final long MINUTES_PER_STOP = 30;
-    private static final int MAX_STOPS_PER_SEGMENT = 12;
+    /** Corridors de latitude essayés tour à tour ; le dernier accepte n'importe quelle latitude. */
+    private static final double[] LATITUDE_TOLERANCES = {12, 18, 25, 40, 180};
+    private static final double LONGITUDE_MARGIN = 0.3;
+    /** Écart maximal visé entre deux escales consécutives. */
+    public static final long MAX_GAP_MINUTES = 5;
 
     private final CapitalCatalog catalog;
 
@@ -72,48 +73,61 @@ public class TourTimelineGenerator {
             return List.of();
         }
         Duration duration = Duration.between(from.getArrivalTime(), to.getArrivalTime());
-        int desired = (int) Math.min(MAX_STOPS_PER_SEGMENT, duration.toMinutes() / MINUTES_PER_STOP);
-        if (desired == 0) {
-            return List.of();
-        }
-
-        List<Capital> candidates = List.of();
-        for (double tolerance : LATITUDE_TOLERANCES) {
-            candidates = pool.stream()
-                    .filter(c -> c.longitude() < lonFrom - LONGITUDE_MARGIN && c.longitude() > lonTo + LONGITUDE_MARGIN)
-                    .filter(c -> !used.contains(normalize(c.name())))
-                    .filter(c -> Math.abs(c.latitude() - GeoUtils.latitudeAt(from.getLatitude(), lonFrom,
-                            to.getLatitude(), lonTo, c.longitude())) <= tolerance)
-                    .toList();
-            if (candidates.size() >= desired) {
-                break;
-            }
-        }
-
-        List<Capital> shuffled = new ArrayList<>(candidates);
-        for (int i = shuffled.size() - 1; i > 0; i--) {
-            int j = random.nextInt(i + 1);
-            Capital swap = shuffled.get(i);
-            shuffled.set(i, shuffled.get(j));
-            shuffled.set(j, swap);
-        }
-        List<Capital> picked = new ArrayList<>(shuffled.subList(0, Math.min(desired, shuffled.size())));
-        picked.sort(Comparator.comparingDouble(Capital::longitude).reversed());
+        double total = lonFrom - lonTo;
+        double step = total * MAX_GAP_MINUTES / Math.max(1, duration.toMinutes());
 
         List<TourStop> stops = new ArrayList<>();
-        double previousLon = lonFrom;
-        for (Capital capital : picked) {
-            if (capital.longitude() >= previousLon) {
-                continue;
+        double current = lonFrom;
+        while (current - lonTo > step) {
+            Capital next = nextCapital(pool, used, random, from, to, current, step);
+            if (next == null) {
+                break;
             }
-            previousLon = capital.longitude();
-            used.add(normalize(capital.name()));
-            double fraction = (lonFrom - capital.longitude()) / (lonFrom - lonTo);
-            Instant arrival = from.getArrivalTime()
-                    .plusMillis(Math.round(duration.toMillis() * fraction));
-            stops.add(toStop(StopType.FAKE, capital, arrival));
+            current = next.longitude();
+            used.add(normalize(next.name()));
+            double fraction = (lonFrom - current) / total;
+            stops.add(toStop(StopType.FAKE, next,
+                    from.getArrivalTime().plusMillis(Math.round(duration.toMillis() * fraction))));
         }
         return stops;
+    }
+
+    /**
+     * Choisit la prochaine escale dans la fenêtre de {@code step} degrés devant {@code current} (en privilégiant
+     * sa moitié lointaine, pour limiter le nombre d'escales), en élargissant le corridor de latitude si besoin.
+     * Sans candidat dans la fenêtre, prend la plus proche au-delà : l'écart dépasse alors le maximum visé.
+     */
+    private Capital nextCapital(List<Capital> pool, Set<String> used, Random random, TourStop from, TourStop to,
+                                double current, double step) {
+        double lonTo = to.getLongitude();
+        for (double tolerance : LATITUDE_TOLERANCES) {
+            List<Capital> window = pool.stream()
+                    .filter(c -> c.longitude() < current - LONGITUDE_MARGIN && c.longitude() >= current - step)
+                    .filter(c -> c.longitude() > lonTo + LONGITUDE_MARGIN)
+                    .filter(c -> !used.contains(normalize(c.name())))
+                    .filter(c -> Math.abs(c.latitude() - GeoUtils.latitudeAt(from.getLatitude(), from.getLongitude(),
+                            to.getLatitude(), lonTo, c.longitude())) <= tolerance)
+                    .toList();
+            if (window.isEmpty()) {
+                continue;
+            }
+            List<Capital> far = window.stream().filter(c -> c.longitude() <= current - step / 2).toList();
+            List<Capital> choices = far.isEmpty() ? window : far;
+            return choices.get(random.nextInt(choices.size()));
+        }
+        for (double tolerance : LATITUDE_TOLERANCES) {
+            Capital beyond = pool.stream()
+                    .filter(c -> c.longitude() < current - step && c.longitude() > lonTo + LONGITUDE_MARGIN)
+                    .filter(c -> !used.contains(normalize(c.name())))
+                    .filter(c -> Math.abs(c.latitude() - GeoUtils.latitudeAt(from.getLatitude(), from.getLongitude(),
+                            to.getLatitude(), lonTo, c.longitude())) <= tolerance)
+                    .max(Comparator.comparingDouble(Capital::longitude))
+                    .orElse(null);
+            if (beyond != null) {
+                return beyond;
+            }
+        }
+        return null;
     }
 
     private static TourStop toStop(StopType type, Capital capital, Instant arrival) {

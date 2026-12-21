@@ -5,6 +5,9 @@ html, body { height: 100%; margin: 0; background: #0b1026; color: #fff;
 
 #map { position: fixed; inset: 0; background: #0b1026; }
 
+/* Tuiles OpenStreetMap assombries pour le thème nocturne */
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.7); }
+
 #panel { position: fixed; top: .75rem; left: 50%; transform: translateX(-50%); z-index: 1100;
     width: min(92vw, 28rem); padding: .75rem 1rem; text-align: center;
     background: rgba(11, 16, 38, .88); border: 1px solid rgba(255, 215, 0, .5);
@@ -14,13 +17,28 @@ html, body { height: 100%; margin: 0; background: #0b1026; color: #fff;
 #place { color: #cfd6ff; font-size: .95rem; }
 #countdown-label { font-size: .9rem; color: #cfd6ff; }
 .countdown { font-size: 2rem; font-weight: 700; color: #ffd700; font-variant-numeric: tabular-nums; }
+#anchor-box { margin-top: .4rem; padding-top: .4rem; border-top: 1px solid rgba(255, 215, 0, .3); }
+#anchor-box[hidden] { display: none; }
+#anchor-label { font-size: .9rem; color: #cfd6ff; }
+.countdown.anchor { font-size: 1.5rem; color: #7dffb0; }
 
 .sleigh { font-size: 2rem; line-height: 1; text-align: center; filter: drop-shadow(0 0 .4rem #ffd700); }
+
+.destination { font-size: 2rem; line-height: 1; text-align: center; filter: drop-shadow(0 0 .5rem #7dffb0); }
+.destination .house { display: inline-block; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.25); } }
+.leaflet-tooltip.destination-label { background: #1f7a3d; color: #fff; border: 0; font-weight: 700;
+    font-size: .95rem; box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .5); }
+.leaflet-tooltip-top.destination-label::before { border-top-color: #1f7a3d; }
 
 #toast { position: fixed; bottom: 4.5rem; left: 50%; transform: translateX(-50%); z-index: 1100;
     max-width: 90vw; padding: .6rem 1rem; border-radius: .7rem; background: #1f7a3d; color: #fff;
     box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .5); text-align: center; }
-#toast[hidden], #test-bar[hidden], #recenter[hidden] { display: none; }
+#toast[hidden], #test-bar[hidden], #recenter[hidden], #path-button[hidden] { display: none; }
+
+#path-button { position: fixed; left: .75rem; bottom: 4.5rem; z-index: 1100; padding: .5rem .9rem;
+    border: 0; border-radius: .6rem; background: #1f7a3d; color: #fff; font-size: .95rem;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 #recenter { position: fixed; right: .75rem; bottom: 4.5rem; z-index: 1100; padding: .5rem .9rem;
     border: 0; border-radius: .6rem; background: #c0392b; color: #fff; font-size: .95rem; }

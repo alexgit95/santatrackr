@@ -28,13 +28,13 @@ NZ ≈ +175°, San Francisco ≈ −122°. Pas de saut de ligne de date : la val
 Les capitales fictives sont tirées une fois (`Random` standard) puis persistées. Une régénération n'a lieu que si l'admin modifie les ancres. Alternative écartée : tirage seedé à la lecture, inutile puisque le résultat est stocké.
 
 **4. Choix des capitales par segment**
-Pour chaque segment entre deux points (NZ→A1, A1→A2, …, dernière ancre→San Francisco), le trajet est une droite en longitude/latitude continues (un grand cercle emprunterait le chemin le plus court, parfois vers l est). On retient les capitales de la table statique dont la longitude est strictement comprise entre les deux bouts et dont la latitude est à moins de 12° (puis 18°, 25°) de cette droite. On en tire un nombre proportionnel à la durée du segment (borné), puis on les trie par longitude décroissante. Heures d'arrivée interpolées linéairement selon la longitude. Segment sans candidat : aucune étape fictive.
+Pour chaque segment entre deux points (NZ→A1, A1→A2, …, dernière ancre→San Francisco), le trajet est une droite en longitude/latitude continues (un grand cercle emprunterait le chemin le plus court, parfois vers l est). On retient les capitales de la table statique dont la longitude est strictement comprise entre les deux bouts et dont la latitude est à moins de 12° (puis 18°, 25°) de cette droite. Progression par pas : à chaque étape, on choisit une ville dans la fenêtre de longitude correspondant à 5 minutes de trajet (en privilégiant sa moitié lointaine), le corridor de latitude s élargissant si la fenêtre est vide ; sans candidat, on prend la plus proche au-delà (océan). Heures d arrivée interpolées linéairement selon la longitude. Segment sans candidat : aucune étape fictive.
 
 **5. Table de capitales statique en ressource**
 Fichier JSON/CSV du classpath (~200 lignes : nom, pays, lat, lon), chargé à la demande lors de la génération, jamais en cache permanent. Alternative écartée : table en base, inutile pour des données constantes.
 
 **6. Position = interpolation linéaire entre deux étapes**
-Un service pur calcule, à partir d'un instant et de la liste triée des étapes, la position (lat/lon), l'étape précédente, la prochaine étape et les durées restantes. Avant T1−3 h : état `PREPARATION` (Rovaniemi). Après l'arrivée à San Francisco : état `TERMINE`. Cette logique est pure et testable sans Spring.
+Un service pur calcule, à partir d'un instant et de la liste triée des étapes, la position (lat/lon), l'étape précédente, la prochaine étape et les durées restantes. Avant T1−6 h : état `PREPARATION` (Rovaniemi). Après l'arrivée à San Francisco : état `TERMINE`. Cette logique est pure et testable sans Spring.
 
 **7. Front : endpoint JSON de lecture + JavaScript léger**
 `GET /api/tour` renvoie la liste des étapes (UTC) et l'heure serveur. Le navigateur calcule la position avec l'heure serveur corrigée du décalage d'horloge. Contrôleur REST documenté en OpenAPI (`@Tag`, `@Operation`, `@ApiResponse`).
@@ -57,5 +57,5 @@ Aucune dépendance Spring Security. Validation Bean Validation côté serveur su
 - [Horloge du navigateur décalée] → L'heure serveur est fournie par `/api/tour` ; le client applique le décalage.
 - [Segment très court sans capitale intermédiaire] → Le mini-décompte affiche directement la prochaine ancre.
 - [Corridor de latitude trop strict, peu de candidats] → Tolérance élargie progressivement jusqu'à trouver des candidats, sinon aucune étape fictive.
-- [Données de tournée modifiées après T1−3 h] → La régénération reste autorisée mais un avertissement s'affiche si la tournée est déjà commencée.
+- [Données de tournée modifiées après T1−6 h] → La régénération reste autorisée mais un avertissement s'affiche si la tournée est déjà commencée.
 - [Dépendance native SQLite sur arm64] → `sqlite-jdbc` fournit les binaires arm64 ; vérifié au build Docker.

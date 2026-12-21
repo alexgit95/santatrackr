@@ -6,7 +6,7 @@ import java.time.ZoneId;
 public final class TourPlaces {
 
     public static final ZoneId PARIS = ZoneId.of("Europe/Paris");
-    public static final int TAKEOFF_OFFSET_HOURS = 3;
+    public static final int TAKEOFF_OFFSET_HOURS = 6;
 
     public static final Capital START = new Capital("Wellington", "Nouvelle-Zélande", -41.29, 174.78);
     public static final Capital END = new Capital("San Francisco", "États-Unis", 37.77, -122.42);

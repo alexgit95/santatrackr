@@ -4,9 +4,10 @@ Application publique de suivi fictif du Père Noël le soir du 24 décembre : ca
 
 ## Principe du parcours
 
-- Avant le décollage (3 h avant la première heure) : « le Père Noël prépare son traîneau » à Rovaniemi.
+- Avant le décollage (6 h avant la première heure) : « le Père Noël prépare son traîneau » à Rovaniemi.
 - Départ de Nouvelle-Zélande, déplacement d'est en ouest, arrivée à San Francisco à minuit (heure de Paris).
-- Les destinations réelles sont atteintes à l'heure exacte saisie ; les capitales intermédiaires sont tirées au sort une seule fois à l'enregistrement et figées en base.
+- Les destinations réelles sont atteintes à l'heure exacte saisie ; les escales intermédiaires (capitales et grandes villes) sont tirées au sort une seule fois à l'enregistrement et figées en base.
+- Le générateur vise une escale au maximum toutes les 5 minutes. Cet écart peut être dépassé là où aucune ville n'existe (traverse de l'Atlantique, par exemple).
 
 ## Administration (`/admin`)
 
@@ -21,9 +22,11 @@ Chaque enregistrement régénère la timeline (nouveau tirage des capitales fict
 
 ## Page publique (`/`)
 
-- Carte sombre (Leaflet) avec le traîneau, la trace du trajet déjà parcouru et les escales visitées.
+- Carte OpenStreetMap assombrie (Leaflet) avec le traîneau, la trace du trajet déjà parcouru et les escales visitées.
 - Avant le décollage : « Le Père Noël prépare son traîneau » à Rovaniemi, avec le décompte jusqu'au décollage.
-- En vol : décompte jusqu'à la prochaine escale (nom + pays), message à chaque arrivée, bouton « Recentrer » si la carte a été déplacée.
+- En vol : décompte jusqu'à la prochaine escale (nom + pays), second décompte permanent jusqu'à la prochaine destination réelle (masqué quand c'est déjà la prochaine escale), message à chaque arrivée, bouton « Recentrer » si la carte a été déplacée.
+- Les destinations enregistrées sont toujours affichées (maison animée + nom). Le zoom cadre en continu le traîneau et la prochaine destination : plus le Père Noël approche, plus la carte zoome. Un déplacement manuel de la carte suspend ce cadrage jusqu'au bouton « Recentrer ».
+- Bouton « Maintenir : voir le chemin restant » : tant qu'il est pressé (doigt, clic ou touche Espace/Entrée), la carte montre le trajet restant jusqu'à la prochaine destination réelle ; au relâchement, la vue précédente est restaurée.
 - Après l'arrivée à San Francisco : message de fin.
 - Sans tournée enregistrée : message d'attente.
 - L'heure de référence est celle du serveur (l'horloge du navigateur n'a pas d'importance).
@@ -42,7 +45,7 @@ Sans effet sur les données enregistrées, tout se passe dans le navigateur :
 
 ## PWA
 
-Manifest et service worker minimal : les ressources statiques sont servies en priorité par le réseau, avec le cache en secours. `/api/*` et `/admin` ne sont jamais mis en cache. La carte (tuiles CARTO) et Leaflet (unpkg) sont chargés depuis Internet.
+Manifest et service worker minimal : les ressources statiques sont servies en priorité par le réseau, avec le cache en secours. `/api/*` et `/admin` ne sont jamais mis en cache. La carte (tuiles OpenStreetMap) et Leaflet (unpkg) sont chargés depuis Internet.
 
 ## Accès et sécurité
 
@@ -63,9 +66,15 @@ Variables du profil `prod` : `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 # Développement
 ./mvnw spring-boot:run
 
-# Production (Docker Compose)
-DB_PASSWORD=change-me docker compose up -d
+# Production (Docker Compose, image publiée sur Docker Hub par la GitHub Action)
+SANTATRACKR_IMAGE=moncompte/santatrackr:latest DB_PASSWORD=change-me docker compose up -d
+
+# Construire l'image en local au lieu de la télécharger (Dockerfile requis)
+SANTATRACKR_IMAGE=santatrackr:local DB_PASSWORD=change-me \
+  docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
+
+Avec un gestionnaire comme Arcane, seul `docker-compose.yml` est copié dans le dossier du projet : il télécharge l'image publiée et n'a pas besoin du `Dockerfile`. Renseigner `SANTATRACKR_IMAGE` et `DB_PASSWORD` dans les variables d'environnement du projet.
 
 ## Tests
 

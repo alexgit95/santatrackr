@@ -20,7 +20,7 @@
 - Aucune requête sortante vers une URL saisie par l'utilisateur.
 
 ## Règles métier du parcours
-- Départ fixe : Nouvelle-Zélande. Avant le décollage (3 h avant la première heure), affichage « prépare son traîneau » à Rovaniemi. Arrivée fixe : San Francisco à minuit, heure de Paris (`Europe/Paris`).
+- Départ fixe : Nouvelle-Zélande. Avant le décollage (6 h avant la première heure), affichage « prépare son traîneau » à Rovaniemi. Arrivée fixe : San Francisco à minuit, heure de Paris (`Europe/Paris`).
 - 1 à 3 destinations réelles, triées par heure ; longitude strictement décroissante avec l'heure (déplacement d'est en ouest) ; toutes à l'est de San Francisco ; dernière arrivée avant minuit (Paris).
 - Les capitales intermédiaires sont tirées au sort **une seule fois à l'enregistrement**, figées en base, cohérentes avec le trajet (longitude entre deux points, latitude proche de l'arc).
 - Heures stockées en UTC. La position se déduit de l'heure courante (aucun état serveur évolutif).

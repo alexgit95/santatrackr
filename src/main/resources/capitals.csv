@@ -171,3 +171,226 @@ Port-d'Espagne;Trinité-et-Tobago;10.65;-61.51
 Castries;Sainte-Lucie;14.01;-60.99
 Basseterre;Saint-Christophe-et-Niévès;17.30;-62.72
 Roseau;Dominique;15.30;-61.39
+Lyon;France;45.76;4.84
+Marseille;France;43.30;5.37
+Toulouse;France;43.60;1.44
+Bordeaux;France;44.84;-0.58
+Nantes;France;47.22;-1.55
+Strasbourg;France;48.57;7.75
+Lille;France;50.63;3.06
+Nice;France;43.70;7.27
+Rennes;France;48.11;-1.68
+Brest;France;48.39;-4.49
+Barcelone;Espagne;41.39;2.17
+Séville;Espagne;37.39;-5.98
+Valence;Espagne;39.47;-0.38
+Bilbao;Espagne;43.26;-2.93
+Milan;Italie;45.46;9.19
+Naples;Italie;40.85;14.27
+Turin;Italie;45.07;7.69
+Venise;Italie;45.44;12.33
+Florence;Italie;43.77;11.26
+Munich;Allemagne;48.14;11.58
+Hambourg;Allemagne;53.55;9.99
+Francfort;Allemagne;50.11;8.68
+Cologne;Allemagne;50.94;6.96
+Stuttgart;Allemagne;48.78;9.18
+Manchester;Royaume-Uni;53.48;-2.24
+Édimbourg;Royaume-Uni;55.95;-3.19
+Birmingham;Royaume-Uni;52.49;-1.89
+Rotterdam;Pays-Bas;51.92;4.48
+Anvers;Belgique;51.22;4.40
+Genève;Suisse;46.20;6.14
+Zurich;Suisse;47.38;8.54
+Porto;Portugal;41.15;-8.61
+Cracovie;Pologne;50.06;19.94
+Gdansk;Pologne;54.35;18.65
+Saint-Pétersbourg;Russie;59.93;30.34
+Istanbul;Turquie;41.01;28.98
+Thessalonique;Grèce;40.64;22.94
+Odessa;Ukraine;46.48;30.73
+Göteborg;Suède;57.71;11.97
+Bergen;Norvège;60.39;5.32
+Osaka;Japon;34.69;135.50
+Sapporo;Japon;43.06;141.35
+Shanghai;Chine;31.23;121.47
+Canton;Chine;23.13;113.26
+Hong Kong;Chine;22.32;114.17
+Chengdu;Chine;30.57;104.07
+Mumbai;Inde;19.08;72.88
+Calcutta;Inde;22.57;88.36
+Chennai;Inde;13.08;80.27
+Bangalore;Inde;12.97;77.59
+Karachi;Pakistan;24.86;67.01
+Lahore;Pakistan;31.55;74.34
+Dubaï;Émirats arabes unis;25.20;55.27
+Djeddah;Arabie saoudite;21.54;39.17
+Samarcande;Ouzbékistan;39.65;66.96
+Novossibirsk;Russie;55.01;82.93
+Iekaterinbourg;Russie;56.84;60.60
+Omsk;Russie;54.99;73.37
+Hô Chi Minh-Ville;Viêt Nam;10.82;106.63
+Surabaya;Indonésie;-7.25;112.75
+Cebu;Philippines;10.32;123.89
+Sydney;Australie;-33.87;151.21
+Melbourne;Australie;-37.81;144.96
+Brisbane;Australie;-27.47;153.03
+Perth;Australie;-31.95;115.86
+Darwin;Australie;-12.46;130.84
+Johannesburg;Afrique du Sud;-26.20;28.05
+Le Cap;Afrique du Sud;-33.92;18.42
+Durban;Afrique du Sud;-29.86;31.02
+Lagos;Nigéria;6.52;3.38
+Casablanca;Maroc;33.57;-7.59
+Alexandrie;Égypte;31.20;29.92
+Mombasa;Kenya;-4.04;39.67
+Dar es Salaam;Tanzanie;-6.79;39.21
+Marrakech;Maroc;31.63;-8.01
+Kano;Nigéria;12.00;8.52
+New York;États-Unis;40.71;-74.01
+Los Angeles;États-Unis;34.05;-118.24
+Chicago;États-Unis;41.88;-87.63
+Houston;États-Unis;29.76;-95.37
+Toronto;Canada;43.65;-79.38
+Montréal;Canada;45.50;-73.57
+Miami;États-Unis;25.76;-80.19
+Boston;États-Unis;42.36;-71.06
+Denver;États-Unis;39.74;-104.99
+Dallas;États-Unis;32.78;-96.80
+Atlanta;États-Unis;33.75;-84.39
+Phoenix;États-Unis;33.45;-112.07
+São Paulo;Brésil;-23.55;-46.63
+Rio de Janeiro;Brésil;-22.91;-43.17
+Medellín;Colombie;6.24;-75.57
+Guadalajara;Mexique;20.67;-103.35
+Monterrey;Mexique;25.69;-100.32
+Cancún;Mexique;21.16;-86.85
+Calgary;Canada;51.05;-114.07
+Winnipeg;Canada;49.90;-97.14
+Halifax;Canada;44.65;-63.57
+Saint-Jean de Terre-Neuve;Canada;47.56;-52.71
+Ponta Delgada;Portugal;37.74;-25.67
+Funchal;Portugal;32.65;-16.91
+Las Palmas;Espagne;28.10;-15.41
+Saint-Pierre;Saint-Pierre-et-Miquelon;46.78;-56.18
+Nuuk;Groenland;64.18;-51.72
+Hamilton;Bermudes;32.30;-64.78
+Sydney-Cap-Breton;Canada;46.14;-60.19
+Recife;Brésil;-8.05;-34.88
+Fortaleza;Brésil;-3.73;-38.53
+Salvador;Brésil;-12.97;-38.50
+Natal;Brésil;-5.79;-35.21
+Belém;Brésil;-1.46;-48.50
+Québec;Canada;46.81;-71.21
+Buffalo;États-Unis;42.89;-78.88
+Détroit;États-Unis;42.33;-83.05
+Minneapolis;États-Unis;44.98;-93.27
+Kansas City;États-Unis;39.10;-94.58
+Nashville;États-Unis;36.16;-86.78
+Albuquerque;États-Unis;35.08;-106.65
+Las Vegas;États-Unis;36.17;-115.14
+Salt Lake City;États-Unis;40.76;-111.89
+Santa Cruz das Flores;Portugal;39.45;-31.13
+Reims;France;49.26;4.03
+Metz;France;49.12;6.18
+Nancy;France;48.69;6.18
+Dijon;France;47.32;5.04
+Liège;Belgique;50.63;5.57
+Gand;Belgique;51.05;3.72
+Bruges;Belgique;51.21;3.22
+Charleroi;Belgique;50.41;4.44
+Grenoble;France;45.19;5.72
+Saint-Étienne;France;45.44;4.39
+Clermont-Ferrand;France;45.78;3.08
+Mulhouse;France;47.75;7.34
+Maastricht;Pays-Bas;50.85;5.69
+New Plymouth;Nouvelle-Zélande;-39.06;174.08
+Nelson;Nouvelle-Zélande;-41.27;173.28
+Christchurch;Nouvelle-Zélande;-43.53;172.64
+Dunedin;Nouvelle-Zélande;-45.87;170.50
+Queenstown;Nouvelle-Zélande;-45.03;168.66
+Kingston;Île Norfolk;-29.05;167.96
+Lifou;Nouvelle-Calédonie;-20.92;167.20
+Luganville;Vanuatu;-15.51;167.17
+Hobart;Australie;-42.88;147.33
+Launceston;Australie;-41.43;147.14
+Newcastle;Australie;-32.93;151.78
+Wollongong;Australie;-34.42;150.89
+Gold Coast;Australie;-28.02;153.43
+Rockhampton;Australie;-23.38;150.51
+Townsville;Australie;-19.26;146.82
+Cairns;Australie;-16.92;145.77
+Adélaïde;Australie;-34.93;138.60
+Alice Springs;Australie;-23.70;133.88
+Lae;Papouasie-Nouvelle-Guinée;-6.72;146.99
+Rabaul;Papouasie-Nouvelle-Guinée;-4.20;152.17
+Kavieng;Papouasie-Nouvelle-Guinée;-2.57;150.80
+Koror;Palaos;7.34;134.48
+Saipan;Mariannes du Nord;15.19;145.75
+Hagåtña;Guam;13.48;144.75
+Okinawa;Japon;26.21;127.68
+Fukuoka;Japon;33.59;130.40
+Nagoya;Japon;35.18;136.91
+Koné;Nouvelle-Calédonie;-21.06;164.86
+Koumac;Nouvelle-Calédonie;-20.56;164.28
+Lord Howe;Australie;-31.55;159.08
+Kirakira;Îles Salomon;-10.45;161.92
+Auki;Îles Salomon;-8.77;160.70
+Gizo;Îles Salomon;-8.10;156.84
+Munda;Îles Salomon;-8.32;157.26
+Maré;Nouvelle-Calédonie;-21.51;168.00
+Isangel;Vanuatu;-19.53;169.27
+Mackay;Australie;-21.14;149.19
+Bundaberg;Australie;-24.87;152.35
+Coffs Harbour;Australie;-30.30;153.11
+Armidale;Australie;-30.51;151.67
+Tamworth;Australie;-31.09;150.93
+Mount Isa;Australie;-20.73;139.49
+Katherine;Australie;-14.46;132.26
+Makassar;Indonésie;-5.15;119.41
+Manado;Indonésie;1.49;124.84
+Davao;Philippines;7.07;125.46
+Zamboanga;Philippines;6.92;122.08
+Kuching;Malaisie;1.55;110.35
+Kota Kinabalu;Malaisie;5.98;116.07
+Balikpapan;Indonésie;-1.24;116.83
+Pontianak;Indonésie;-0.03;109.34
+Semarang;Indonésie;-6.97;110.42
+Bandung;Indonésie;-6.90;107.61
+Denpasar;Indonésie;-8.65;115.22
+Palembang;Indonésie;-2.99;104.75
+Medan;Indonésie;3.59;98.67
+Padang;Indonésie;-0.95;100.35
+Banda Aceh;Indonésie;5.55;95.32
+Yangon;Birmanie;16.87;96.16
+Penang;Malaisie;5.41;100.33
+Johor Bahru;Malaisie;1.49;103.74
+Palu;Indonésie;-0.90;119.87
+Ambon;Indonésie;-3.70;128.18
+Jayapura;Indonésie;-2.53;140.70
+Kupang;Indonésie;-10.17;123.60
+Port-Louis;Maurice;-20.16;57.50
+Saint-Denis;La Réunion;-20.88;55.45
+Victoria;Seychelles;-4.62;55.45
+Moroni;Comores;-11.70;43.26
+Chittagong;Bangladesh;22.33;91.80
+Visakhapatnam;Inde;17.69;83.22
+Hyderabad;Inde;17.39;78.47
+Pune;Inde;18.52;73.86
+Ahmedabad;Inde;23.02;72.57
+Jaipur;Inde;26.91;75.79
+Lucknow;Inde;26.85;80.95
+Kochi;Inde;9.93;76.27
+Port Blair;Inde;11.67;92.74
+Car Nicobar;Inde;9.15;92.82
+Phuket;Thaïlande;7.88;98.39
+Sittwe;Birmanie;20.15;92.90
+Trincomalee;Sri Lanka;8.57;81.23
+Jaffna;Sri Lanka;9.67;80.01
+Gwadar;Pakistan;25.12;62.33
+Chabahar;Iran;25.29;60.64
+Bandar Abbas;Iran;27.18;56.27
+Fujairah;Émirats arabes unis;25.12;56.33
+Sour;Oman;22.57;59.53
+Duqm;Oman;19.67;57.70
+Salalah;Oman;17.02;54.09

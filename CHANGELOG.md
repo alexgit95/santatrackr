@@ -2,6 +2,51 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.4.1] - 2026-12-21
+
+### Changed
+- L'écart visé entre deux escales passe de 10 à 5 minutes. Là où aucune ville n'existe (océans), l'écart reste plus long. Table de villes complétée (golfe du Bengale, Sri Lanka). La tournée déjà enregistrée garde l'ancien rythme : la ré-enregistrer dans `/admin`.
+
+## [0.4.0] - 2026-12-21
+
+### Changed
+- Le décollage de Nouvelle-Zélande a lieu 6 heures (au lieu de 3) avant la première destination réelle ; la page affiche « prépare son traîneau » à Rovaniemi jusque-là. La tournée déjà enregistrée garde l'ancien départ : la ré-enregistrer dans `/admin` pour l'appliquer.
+- `docker-compose.yml` utilise l'image publiée sur Docker Hub (`SANTATRACKR_IMAGE`, obligatoire) au lieu de la construire.
+
+### Added
+- Table de villes élargie à ~390 entrées (Pacifique sud, Asie du Sud-Est, mer d'Arabie notamment) pour garder des escales fréquentes avec un départ 6 h avant la première destination.
+- `docker-compose.build.yml` : surcharge optionnelle pour construire l'image en local (`-f docker-compose.yml -f docker-compose.build.yml up --build`).
+
+### Fixed
+- Lancement impossible depuis Arcane (`/app/data/projets/santatrackr/Dockerfile: no such file or directory`) : le compose ne réclame plus le `Dockerfile`.
+
+## [0.3.0] - 2026-12-21
+
+### Added
+- Les destinations enregistrées sont toujours visibles sur la carte (maison animée avec son nom), même avant l'arrivée du Père Noël, pour que les enfants voient qu'il approche.
+
+### Changed
+- Le zoom de la carte s'ajuste en continu (au plus une fois par seconde) pour cadrer le traîneau et la prochaine destination enregistrée : plus il approche, plus la carte zoome (jusqu'au niveau 12). Après la dernière destination, le cadrage vise la prochaine escale. Le bouton « Recentrer » réactive ce cadrage après un déplacement manuel.
+
+## [0.2.1] - 2026-12-21
+
+### Changed
+- Les escales fictives sont désormais générées pour viser un écart maximal de 10 minutes entre deux escales consécutives (auparavant une escale toutes les 30 minutes au mieux, avec de longs trous). Chaque pas choisit une ville dans la fenêtre de longitude correspondante, en élargissant le corridor de latitude si besoin.
+- La table de villes passe de ~190 capitales à ~320 entrées (grandes villes d'Europe, d'Asie, d'Amérique, de l'Atlantique nord). Le tirage est refait à chaque enregistrement dans `/admin` : re-enregistrer la tournée pour bénéficier du nouveau rythme.
+
+## [0.2.0] - 2026-12-21
+
+### Added
+- Bouton « Maintenir : voir le chemin restant » : tant qu'il est pressé, la carte se cadre sur le trajet restant jusqu'à la prochaine destination réelle et le trace ; au relâchement, la vue précédente est restaurée.
+
+## [0.1.1] - 2026-12-21
+
+### Fixed
+- La carte ne s'affichait plus : les tuiles CARTO exigent désormais une clé d'API. Passage aux tuiles OpenStreetMap, rendu sombre par filtre CSS.
+
+### Added
+- Second décompte permanent jusqu'à la prochaine destination réelle (« Arrivée à X dans »), en plus du décompte de la prochaine escale.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

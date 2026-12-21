@@ -49,6 +49,7 @@ public class TourService {
 
         TourConfig config = configRepository.findAll().stream().findFirst()
                 .orElseGet(() -> new TourConfig(TourPlaces.TAKEOFF_OFFSET_HOURS, now));
+        config.setTakeoffOffsetHours(TourPlaces.TAKEOFF_OFFSET_HOURS);
         config.setUpdatedAt(now);
         configRepository.save(config);
     }

@@ -55,7 +55,7 @@ class TourServiceTest {
     }
 
     @Test
-    void replaceCreatesConfigWithThreeHoursTakeoffOffset() {
+    void replaceCreatesConfigWithSixHoursTakeoffOffset() {
         List<AnchorInput> anchors = List.of(new AnchorInput("Paris", "France", 48.8, 2.3, NOW));
         when(generator.generate(anchors)).thenReturn(List.of());
         when(configRepository.findAll()).thenReturn(List.of());
@@ -64,7 +64,7 @@ class TourServiceTest {
 
         ArgumentCaptor<TourConfig> captor = ArgumentCaptor.forClass(TourConfig.class);
         verify(configRepository).save(captor.capture());
-        assertThat(captor.getValue().getTakeoffOffsetHours()).isEqualTo(3);
+        assertThat(captor.getValue().getTakeoffOffsetHours()).isEqualTo(6);
         assertThat(captor.getValue().getUpdatedAt()).isEqualTo(NOW);
     }
 
@@ -78,6 +78,7 @@ class TourServiceTest {
 
         verify(configRepository).save(existing);
         assertThat(existing.getUpdatedAt()).isEqualTo(NOW);
+        assertThat(existing.getTakeoffOffsetHours()).isEqualTo(6);
     }
 
     @Test

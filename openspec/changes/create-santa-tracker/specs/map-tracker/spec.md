@@ -36,6 +36,43 @@ Le système SHALL afficher un décompte jusqu'à la prochaine étape avec son no
 - **WHEN** le décompte atteint zéro
 - **THEN** l'étape visitée est affichée et le décompte passe à l'étape suivante
 
+### Requirement: Décompte vers la destination réelle
+Le système SHALL afficher en permanence un décompte jusqu'à la prochaine destination réelle, distinct de celui de la prochaine escale.
+
+#### Scenario: Escale fictive en cours
+- **WHEN** la prochaine escale est une capitale fictive et qu'une destination réelle est à venir
+- **THEN** un second décompte indique le temps restant avant cette destination réelle
+
+### Requirement: Destinations visibles et cadrage automatique
+Le système SHALL afficher en permanence sur la carte les destinations réelles enregistrées avec leur nom, et SHALL ajuster le zoom pour cadrer le traîneau et la prochaine destination réelle (ou la prochaine escale s'il n'en reste aucune), tant que le visiteur n'a pas déplacé la carte.
+
+#### Scenario: Destination à venir
+- **WHEN** la page est ouverte avant l'arrivée à une destination réelle
+- **THEN** cette destination est visible sur la carte avec son nom
+
+#### Scenario: Approche
+- **WHEN** le traîneau se rapproche de la prochaine destination réelle
+- **THEN** le zoom augmente pour garder le traîneau et la destination dans la vue
+
+#### Scenario: Carte déplacée manuellement
+- **WHEN** le visiteur déplace la carte
+- **THEN** le cadrage automatique est suspendu jusqu'à l'appui sur « Recentrer »
+
+### Requirement: Aperçu du chemin restant
+Le système SHALL proposer un bouton qui, tant qu'il est maintenu pressé, affiche sur la carte le chemin restant jusqu'à la prochaine destination réelle et restaure la vue précédente au relâchement.
+
+#### Scenario: Bouton maintenu
+- **WHEN** le visiteur maintient le bouton pressé alors qu'une destination réelle est à venir
+- **THEN** la carte se cadre sur le trajet restant et le trace
+
+#### Scenario: Bouton relâché
+- **WHEN** le visiteur relâche le bouton
+- **THEN** le tracé disparaît et la vue précédente est restaurée
+
+#### Scenario: Plus de destination réelle à venir
+- **WHEN** toutes les destinations réelles ont été atteintes
+- **THEN** le bouton n'est pas affiché
+
 ### Requirement: Fin du voyage
 Le système SHALL afficher la fin du voyage à San Francisco après l'arrivée finale.
 

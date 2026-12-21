@@ -11,8 +11,12 @@
     const place = el('place');
     const countdownLabel = el('countdown-label');
     const countdown = el('countdown');
+    const anchorBox = el('anchor-box');
+    const anchorLabel = el('anchor-label');
+    const anchorCountdown = el('anchor-countdown');
     const toast = el('toast');
     const recenterButton = el('recenter');
+    const pathButton = el('path-button');
 
     let tour = null;
     let loadError = false;
@@ -87,22 +91,62 @@
         return (days > 0 ? days + ' j ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
     }
 
-    const map = L.map('map', { worldCopyJump: false }).setView([50, 20], 3);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 8,
+    const map = L.map('map', { worldCopyJump: false, zoomSnap: 0.25, zoomDelta: 0.5 }).setView([50, 20], 3);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 18,
     }).addTo(map);
 
     const sleigh = L.marker([0, 0], {
         icon: L.divIcon({ className: 'sleigh', html: '\uD83C\uDF85', iconSize: [40, 40], iconAnchor: [20, 20] }),
         interactive: false,
+        zIndexOffset: 1000,
     });
     const trail = L.polyline([], { color: '#ffd700', weight: 2, dashArray: '6 6', opacity: .8 }).addTo(map);
     const visitedLayer = L.layerGroup().addTo(map);
+    const anchorsLayer = L.layerGroup().addTo(map);
+    let anchorsKey = '';
+    let lastFit = 0;
     let follow = true;
     let lastPhase = null;
     let lastPrevIndex = null;
     let drawnVisited = -2;
     let toastTimer = null;
+    const remainingLine = L.polyline([], { color: '#7dffb0', weight: 3, dashArray: '4 8', opacity: .95 });
+    let remainingPoints = null;
+    let holding = false;
+    let savedView = null;
+
+    function startHold() {
+        if (!remainingPoints || remainingPoints.length < 2 || holding) {
+            return;
+        }
+        holding = true;
+        savedView = { center: map.getCenter(), zoom: map.getZoom() };
+        remainingLine.setLatLngs(remainingPoints).addTo(map);
+        map.fitBounds(L.latLngBounds(remainingPoints),
+            { paddingTopLeft: [40, 220], paddingBottomRight: [40, 90], maxZoom: 6, animate: false });
+    }
+
+    function endHold() {
+        if (!holding) {
+            return;
+        }
+        holding = false;
+        remainingLine.remove();
+        map.setView(savedView.center, savedView.zoom, { animate: false });
+    }
+
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => pathButton.addEventListener(type, endHold));
+    pathButton.addEventListener('pointerdown', startHold);
+    pathButton.addEventListener('contextmenu', (event) => event.preventDefault());
+    pathButton.addEventListener('keydown', (event) => {
+        if (event.key === ' ' || event.key === 'Enter') {
+            event.preventDefault();
+            startHold();
+        }
+    });
+    pathButton.addEventListener('keyup', endHold);
+    pathButton.addEventListener('blur', endHold);
 
     map.on('dragstart', () => {
         follow = false;
@@ -111,8 +155,39 @@
     recenterButton.addEventListener('click', () => {
         follow = true;
         recenterButton.hidden = true;
-        map.panTo(sleigh.getLatLng(), { animate: false });
+        lastFit = 0;
     });
+
+    function syncAnchors(stops) {
+        const anchors = stops.filter((s) => s.type === 'ANCHOR');
+        const key = anchors.map((a) => a.name + '|' + a.latitude + '|' + a.longitude).join(';');
+        if (key === anchorsKey) {
+            return;
+        }
+        anchorsKey = key;
+        anchorsLayer.clearLayers();
+        anchors.forEach((anchor) => {
+            const label = document.createElement('span');
+            label.textContent = anchor.name;
+            L.marker([anchor.latitude, anchor.longitude], {
+                icon: L.divIcon({ className: 'destination', html: '<span class="house">\uD83C\uDFE0</span>', iconSize: [36, 36], iconAnchor: [18, 18] }),
+                interactive: false,
+                zIndexOffset: 500,
+            }).bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -16], className: 'destination-label' })
+                .addTo(anchorsLayer);
+        });
+    }
+
+    /** Cadre la carte sur le traîneau et la destination visée, au plus une fois par seconde. */
+    function fitView(pos, target, force) {
+        const stamp = Date.now();
+        if (!force && stamp - lastFit < 1000) {
+            return;
+        }
+        lastFit = stamp;
+        map.fitBounds(L.latLngBounds([[pos.lat, pos.lon], [target.latitude, target.longitude]]),
+            { paddingTopLeft: [50, 240], paddingBottomRight: [50, 110], maxZoom: 12, animate: false });
+    }
 
     function showToast(text) {
         toast.textContent = text;
@@ -141,6 +216,10 @@
         place.textContent = '';
         countdownLabel.textContent = '';
         countdown.textContent = '';
+        anchorBox.hidden = true;
+        remainingPoints = null;
+        pathButton.hidden = true;
+        endHold();
     }
 
     function tick() {
@@ -152,11 +231,14 @@
         const t = now();
         const pos = compute(tour.stops, t);
         const latlng = [pos.lat, pos.lon];
+        const nextAnchor = tour.stops.find((s) => s.type === 'ANCHOR' && s.t > t);
+        const target = nextAnchor || (pos.phase === 'EN_VOL' ? pos.next : null);
 
         sleigh.setLatLng(latlng);
         if (!map.hasLayer(sleigh)) {
             sleigh.addTo(map);
         }
+        syncAnchors(tour.stops);
         redrawVisited(tour.stops, pos.prevIndex);
         const points = [];
         for (let i = 0; i <= pos.prevIndex; i++) {
@@ -168,12 +250,20 @@
         trail.setLatLngs(points);
 
         if (pos.phase !== lastPhase) {
-            map.setView(latlng, pos.phase === 'PREPARATION' ? 5 : 4, { animate: false });
             follow = true;
             recenterButton.hidden = true;
             lastPhase = pos.phase;
-        } else if (follow && pos.phase === 'EN_VOL') {
-            map.panTo(latlng, { animate: false });
+            if (target && pos.phase !== 'TERMINE') {
+                fitView(pos, target, true);
+            } else {
+                map.setView(latlng, 4, { animate: false });
+            }
+        } else if (follow && !holding && pos.phase !== 'TERMINE') {
+            if (target) {
+                fitView(pos, target, false);
+            } else {
+                map.panTo(latlng, { animate: false });
+            }
         }
 
         if (lastPrevIndex !== null && pos.prevIndex > lastPrevIndex) {
@@ -199,6 +289,35 @@
             place.textContent = tour.stops[pos.prevIndex].name + ', ' + tour.stops[pos.prevIndex].country;
             countdownLabel.textContent = '';
             countdown.textContent = '';
+        }
+
+        remainingPoints = null;
+        if (nextAnchor && pos.phase !== 'TERMINE') {
+            remainingPoints = pos.phase === 'EN_VOL' ? [latlng] : [];
+            for (const stop of tour.stops) {
+                if (stop.t > t) {
+                    remainingPoints.push([stop.latitude, stop.longitude]);
+                    if (stop === nextAnchor) {
+                        break;
+                    }
+                }
+            }
+        }
+        pathButton.hidden = !remainingPoints;
+        if (holding) {
+            if (remainingPoints) {
+                remainingLine.setLatLngs(remainingPoints);
+            } else {
+                endHold();
+            }
+        }
+
+        if (nextAnchor && pos.next !== nextAnchor && pos.phase !== 'TERMINE') {
+            anchorLabel.textContent = 'Arrivée à ' + nextAnchor.name + ' dans';
+            anchorCountdown.textContent = formatCountdown(nextAnchor.t - t);
+            anchorBox.hidden = false;
+        } else {
+            anchorBox.hidden = true;
         }
 
         if (testMode) {

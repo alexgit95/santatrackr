@@ -30,13 +30,13 @@ class TourTimelineGeneratorTest {
     }
 
     @Test
-    void startsInNewZealandThreeHoursBeforeFirstAnchor() {
+    void startsInNewZealandSixHoursBeforeFirstAnchor() {
         List<TourStop> timeline = generator.generate(twoAnchors(), new Random(1));
 
         TourStop start = timeline.get(0);
         assertThat(start.getType()).isEqualTo(StopType.START);
         assertThat(start.getName()).isEqualTo("Wellington");
-        assertThat(start.getArrivalTime()).isEqualTo(ROME_TIME.minus(Duration.ofHours(3)));
+        assertThat(start.getArrivalTime()).isEqualTo(ROME_TIME.minus(Duration.ofHours(6)));
     }
 
     @Test
@@ -111,6 +111,29 @@ class TourTimelineGeneratorTest {
 
         int a = indexOf(timeline, "A");
         assertThat(timeline.get(a + 1).getName()).isEqualTo("B");
+    }
+
+    @Test
+    void stopsAreAlmostAlwaysAtMostFiveMinutesApartBetweenNewZealandAndFirstAnchor() {
+        int gaps = 0;
+        int tooLong = 0;
+        for (int seed = 0; seed < 30; seed++) {
+            List<TourStop> timeline = generator.generate(twoAnchors(), new Random(seed));
+
+            int rome = indexOf(timeline, "Rome");
+            for (int i = 1; i <= rome; i++) {
+                long gap = Duration.between(timeline.get(i - 1).getArrivalTime(), timeline.get(i).getArrivalTime())
+                        .toMinutes();
+                gaps++;
+                if (gap > TourTimelineGenerator.MAX_GAP_MINUTES) {
+                    tooLong++;
+                }
+                // Les océans sans ville imposent des écarts plus longs, mais jamais démesurés.
+                assertThat(gap).as("seed %d, %s -> %s", seed, timeline.get(i - 1).getName(),
+                        timeline.get(i).getName()).isLessThanOrEqualTo(40);
+            }
+        }
+        assertThat(tooLong).isLessThanOrEqualTo(gaps / 4);
     }
 
     @Test

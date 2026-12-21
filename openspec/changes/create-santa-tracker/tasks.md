@@ -16,7 +16,7 @@
 
 - [x] 3.1 Créer la ressource statique des capitales (nom, pays, latitude, longitude, ~200 entrées) et son lecteur
 - [x] 3.2 Implémenter les utilitaires géographiques (interpolation linéaire lon/lat, latitude de la droite à une longitude donnée)
-- [x] 3.3 Implémenter le service de génération de timeline (départ NZ, décollage T1−3 h, segments, capitales fictives figées, arrivée San Francisco à minuit Paris)
+- [x] 3.3 Implémenter le service de génération de timeline (départ NZ, décollage T1−6 h, segments, capitales fictives figées, arrivée San Francisco à minuit Paris)
 - [x] 3.4 Implémenter le service pur de calcul de position (PREPARATION, EN_VOL, TERMINE, étape précédente/suivante)
 - [x] 3.5 Tests unitaires : génération (ordre est-ouest, heures exactes des ancres, segment sans candidat, stabilité), calcul de position (avant, pendant, après), utilitaires géographiques
 
