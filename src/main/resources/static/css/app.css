@@ -34,11 +34,18 @@ html, body { height: 100%; margin: 0; background: #0b1026; color: #fff;
 #toast { position: fixed; bottom: 4.5rem; left: 50%; transform: translateX(-50%); z-index: 1100;
     max-width: 90vw; padding: .6rem 1rem; border-radius: .7rem; background: #1f7a3d; color: #fff;
     box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .5); text-align: center; }
-#toast[hidden], #test-bar[hidden], #recenter[hidden], #path-button[hidden] { display: none; }
+#toast[hidden], #test-bar[hidden], #recenter[hidden], #path-button[hidden], #video-box[hidden] { display: none; }
+
+#video-box { position: fixed; bottom: 8rem; left: 50%; transform: translateX(-50%); z-index: 1100;
+    width: min(92vw, 24rem); padding: .4rem; text-align: center; border-radius: .7rem;
+    background: rgba(11, 16, 38, .9); border: 1px solid rgba(255, 215, 0, .5);
+    box-shadow: 0 .4rem 1.2rem rgba(0, 0, 0, .5); }
+#video-box iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: .5rem; }
+#video-box a { display: inline-block; margin-top: .3rem; color: #cfd6ff; font-size: .85rem; }
 
 #path-button { position: fixed; left: .75rem; bottom: 4.5rem; z-index: 1100; padding: .5rem .9rem;
-    border: 0; border-radius: .6rem; background: #1f7a3d; color: #fff; font-size: .95rem;
-    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    border: 0; border-radius: .6rem; background: #1f7a3d; color: #fff; font-size: .95rem; }
+#path-button[aria-pressed="true"] { background: #b8860b; }
 
 #recenter { position: fixed; right: .75rem; bottom: 4.5rem; z-index: 1100; padding: .5rem .9rem;
     border: 0; border-radius: .6rem; background: #c0392b; color: #fff; font-size: .95rem; }

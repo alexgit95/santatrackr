@@ -4,7 +4,7 @@ Application publique de suivi fictif du Père Noël le soir du 24 décembre : ca
 
 ## Principe du parcours
 
-- Avant le décollage (6 h avant la première heure) : « le Père Noël prépare son traîneau » à Rovaniemi.
+- Avant le décollage (6 h avant la première heure) : « le Père Noël prépare son traîneau » à Rovaniemi. Une vidéo YouTube d'attente est affichée (lecture manuelle) jusqu'au décollage ; elle l'est aussi quand aucune tournée n'est enregistrée. L'identifiant de la vidéo se change dans `templates/index.html` (`data-src` et lien de secours).
 - Départ de Nouvelle-Zélande, déplacement d'est en ouest, arrivée à San Francisco à minuit (heure de Paris).
 - Les destinations réelles sont atteintes à l'heure exacte saisie ; les escales intermédiaires (capitales et grandes villes) sont tirées au sort une seule fois à l'enregistrement et figées en base.
 - Le générateur vise une escale au maximum toutes les 2 minutes. Cet écart peut être dépassé là où aucune ville n'existe (traverse de l'Atlantique, par exemple).
@@ -26,7 +26,8 @@ Chaque enregistrement régénère la timeline (nouveau tirage des capitales fict
 - Avant le décollage : « Le Père Noël prépare son traîneau » à Rovaniemi, avec le décompte jusqu'au décollage.
 - En vol : décompte jusqu'à la prochaine escale (nom + pays), second décompte permanent jusqu'à la prochaine destination réelle (masqué quand c'est déjà la prochaine escale), message à chaque arrivée, bouton « Recentrer » si la carte a été déplacée.
 - Les destinations enregistrées sont toujours affichées (maison animée + nom). Le zoom cadre en continu le traîneau et la prochaine destination : plus le Père Noël approche, plus la carte zoome. Un déplacement manuel de la carte suspend ce cadrage jusqu'au bouton « Recentrer ».
-- Bouton « Maintenir : voir le chemin restant » : tant qu'il est pressé (doigt, clic ou touche Espace/Entrée), la carte montre le trajet restant jusqu'à la prochaine destination réelle ; au relâchement, la vue précédente est restaurée.
+- Bouton « Afficher / Masquer le chemin restant » : un appui trace le trajet restant jusqu'à la prochaine destination réelle et cadre la carte dessus ; un second appui le masque.
+- Un zoom manuel est conservé : la carte continue de suivre le traîneau au niveau choisi, jusqu'à l'appui sur « Recentrer ».
 - Après l'arrivée à San Francisco : message de fin.
 - Sans tournée enregistrée : message d'attente.
 - L'heure de référence est celle du serveur (l'horloge du navigateur n'a pas d'importance).

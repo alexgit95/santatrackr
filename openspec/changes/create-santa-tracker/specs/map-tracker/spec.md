@@ -14,6 +14,21 @@ Le système SHALL afficher « Le Père Noël prépare son traîneau » à Rovani
 - **WHEN** l'heure courante est antérieure au décollage
 - **THEN** le message de préparation, Rovaniemi sur la carte et le décompte jusqu'au décollage sont affichés
 
+### Requirement: Vidéo d'attente
+Le système SHALL afficher une vidéo YouTube intégrée (lecture manuelle) tant que la tournée n'est pas lancée, c'est-à-dire avant le décollage ou lorsqu'aucune tournée n'est enregistrée, et SHALL la retirer dès le décollage.
+
+#### Scenario: Avant le décollage
+- **WHEN** l'heure courante est antérieure au décollage
+- **THEN** la vidéo d'attente est affichée sans démarrer automatiquement
+
+#### Scenario: Aucune tournée
+- **WHEN** aucune tournée n'est enregistrée
+- **THEN** la vidéo d'attente est affichée avec le message d'attente
+
+#### Scenario: Décollage
+- **WHEN** l'heure courante atteint le décollage
+- **THEN** la vidéo est retirée et sa lecture s'arrête
+
 ### Requirement: Déplacement animé d'est en ouest
 Le système SHALL déplacer le traîneau sur la carte selon la timeline, d'est en ouest, en arrivant à l'heure exacte de chaque destination réelle.
 
@@ -58,16 +73,20 @@ Le système SHALL afficher en permanence sur la carte les destinations réelles 
 - **WHEN** le visiteur déplace la carte
 - **THEN** le cadrage automatique est suspendu jusqu'à l'appui sur « Recentrer »
 
+#### Scenario: Zoom manuel
+- **WHEN** le visiteur modifie le zoom
+- **THEN** son niveau de zoom est conservé, la carte continue de suivre le traîneau, et le cadrage automatique ne reprend qu'après l'appui sur « Recentrer »
+
 ### Requirement: Aperçu du chemin restant
-Le système SHALL proposer un bouton qui, tant qu'il est maintenu pressé, affiche sur la carte le chemin restant jusqu'à la prochaine destination réelle et restaure la vue précédente au relâchement.
+Le système SHALL proposer un bouton qui affiche ou masque, à chaque appui, le chemin restant jusqu'à la prochaine destination réelle ; tant que le chemin est affiché, la carte cadre l'ensemble de ce chemin.
 
-#### Scenario: Bouton maintenu
-- **WHEN** le visiteur maintient le bouton pressé alors qu'une destination réelle est à venir
-- **THEN** la carte se cadre sur le trajet restant et le trace
+#### Scenario: Affichage du chemin
+- **WHEN** le visiteur appuie sur le bouton alors qu'une destination réelle est à venir
+- **THEN** le chemin restant est tracé et la carte se cadre sur l'ensemble de ce chemin
 
-#### Scenario: Bouton relâché
-- **WHEN** le visiteur relâche le bouton
-- **THEN** le tracé disparaît et la vue précédente est restaurée
+#### Scenario: Masquage du chemin
+- **WHEN** le visiteur appuie de nouveau sur le bouton
+- **THEN** le tracé disparaît et le cadrage habituel reprend
 
 #### Scenario: Plus de destination réelle à venir
 - **WHEN** toutes les destinations réelles ont été atteintes

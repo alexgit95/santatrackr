@@ -57,6 +57,7 @@ class AdminIntegrationTest {
     void publicPageIsServed() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("tracker.js")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("tracker.js")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("5QpMfUb51I0")));
     }
 }

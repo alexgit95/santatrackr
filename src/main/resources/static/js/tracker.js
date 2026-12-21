@@ -16,6 +16,23 @@
     const anchorCountdown = el('anchor-countdown');
     const toast = el('toast');
     const recenterButton = el('recenter');
+    const videoBox = el('video-box');
+    const videoFrame = el('video-frame');
+    let videoShown = false;
+
+    /** Vidéo d'attente : l'iframe n'est chargée que lorsqu'elle est visible, et déchargée au décollage. */
+    function setVideo(visible) {
+        if (visible === videoShown) {
+            return;
+        }
+        videoShown = visible;
+        videoBox.hidden = !visible;
+        if (visible) {
+            videoFrame.src = videoFrame.dataset.src;
+        } else {
+            videoFrame.removeAttribute('src');
+        }
+    }
     const pathButton = el('path-button');
 
     let tour = null;
@@ -113,47 +130,50 @@
     let toastTimer = null;
     const remainingLine = L.polyline([], { color: '#7dffb0', weight: 3, dashArray: '4 8', opacity: .95 });
     let remainingPoints = null;
-    let holding = false;
-    let savedView = null;
+    let pathVisible = false;
+    let autoZoom = true;
+    let programmatic = false;
 
-    function startHold() {
-        if (!remainingPoints || remainingPoints.length < 2 || holding) {
-            return;
+    /** Les changements de vue faits par le code ne doivent pas passer pour un zoom de l'utilisateur. */
+    function programmatically(action) {
+        programmatic = true;
+        try {
+            action();
+        } finally {
+            programmatic = false;
         }
-        holding = true;
-        savedView = { center: map.getCenter(), zoom: map.getZoom() };
-        remainingLine.setLatLngs(remainingPoints).addTo(map);
-        map.fitBounds(L.latLngBounds(remainingPoints),
-            { paddingTopLeft: [40, 220], paddingBottomRight: [40, 90], maxZoom: 6, animate: false });
     }
 
-    function endHold() {
-        if (!holding) {
-            return;
+    function setPathVisible(visible) {
+        pathVisible = visible && remainingPoints !== null;
+        pathButton.textContent = pathVisible ? 'Masquer le chemin restant' : 'Afficher le chemin restant';
+        pathButton.setAttribute('aria-pressed', String(pathVisible));
+        if (pathVisible) {
+            remainingLine.setLatLngs(remainingPoints).addTo(map);
+            follow = true;
+            autoZoom = true;
+            recenterButton.hidden = true;
+            lastFit = 0;
+        } else {
+            remainingLine.remove();
         }
-        holding = false;
-        remainingLine.remove();
-        map.setView(savedView.center, savedView.zoom, { animate: false });
     }
 
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => pathButton.addEventListener(type, endHold));
-    pathButton.addEventListener('pointerdown', startHold);
-    pathButton.addEventListener('contextmenu', (event) => event.preventDefault());
-    pathButton.addEventListener('keydown', (event) => {
-        if (event.key === ' ' || event.key === 'Enter') {
-            event.preventDefault();
-            startHold();
-        }
-    });
-    pathButton.addEventListener('keyup', endHold);
-    pathButton.addEventListener('blur', endHold);
+    pathButton.addEventListener('click', () => setPathVisible(!pathVisible));
 
     map.on('dragstart', () => {
         follow = false;
         recenterButton.hidden = false;
     });
+    map.on('zoomstart', () => {
+        if (!programmatic) {
+            autoZoom = false;
+            recenterButton.hidden = false;
+        }
+    });
     recenterButton.addEventListener('click', () => {
         follow = true;
+        autoZoom = true;
         recenterButton.hidden = true;
         lastFit = 0;
     });
@@ -178,15 +198,18 @@
         });
     }
 
-    /** Cadre la carte sur le traîneau et la destination visée, au plus une fois par seconde. */
+    /** Cadre la carte sur le traîneau et la destination visée (ou tout le chemin restant), au plus une fois par seconde. */
     function fitView(pos, target, force) {
         const stamp = Date.now();
         if (!force && stamp - lastFit < 1000) {
             return;
         }
         lastFit = stamp;
-        map.fitBounds(L.latLngBounds([[pos.lat, pos.lon], [target.latitude, target.longitude]]),
-            { paddingTopLeft: [50, 240], paddingBottomRight: [50, 110], maxZoom: 12, animate: false });
+        const points = pathVisible && remainingPoints
+            ? [[pos.lat, pos.lon], ...remainingPoints]
+            : [[pos.lat, pos.lon], [target.latitude, target.longitude]];
+        programmatically(() => map.fitBounds(L.latLngBounds(points),
+            { paddingTopLeft: [50, 240], paddingBottomRight: [50, 110], maxZoom: 12, animate: false }));
     }
 
     function showToast(text) {
@@ -219,20 +242,43 @@
         anchorBox.hidden = true;
         remainingPoints = null;
         pathButton.hidden = true;
-        endHold();
+        setPathVisible(false);
     }
 
     function tick() {
         if (!tour) {
             renderEmpty(loadError ? 'Connexion impossible, nouvelle tentative...'
                 : "La tournée du Père Noël n'est pas encore annoncée. Revenez bientôt !");
+            setVideo(!loadError);
             return;
         }
         const t = now();
         const pos = compute(tour.stops, t);
+        setVideo(pos.phase === 'PREPARATION');
         const latlng = [pos.lat, pos.lon];
         const nextAnchor = tour.stops.find((s) => s.type === 'ANCHOR' && s.t > t);
         const target = nextAnchor || (pos.phase === 'EN_VOL' ? pos.next : null);
+
+        remainingPoints = null;
+        if (nextAnchor && pos.phase !== 'TERMINE') {
+            remainingPoints = pos.phase === 'EN_VOL' ? [latlng] : [];
+            for (const stop of tour.stops) {
+                if (stop.t > t) {
+                    remainingPoints.push([stop.latitude, stop.longitude]);
+                    if (stop === nextAnchor) {
+                        break;
+                    }
+                }
+            }
+        }
+        pathButton.hidden = !remainingPoints;
+        if (pathVisible) {
+            if (remainingPoints) {
+                remainingLine.setLatLngs(remainingPoints);
+            } else {
+                setPathVisible(false);
+            }
+        }
 
         sleigh.setLatLng(latlng);
         if (!map.hasLayer(sleigh)) {
@@ -251,17 +297,19 @@
 
         if (pos.phase !== lastPhase) {
             follow = true;
-            recenterButton.hidden = true;
+            recenterButton.hidden = autoZoom;
             lastPhase = pos.phase;
-            if (target && pos.phase !== 'TERMINE') {
+            if (!autoZoom) {
+                map.panTo(latlng, { animate: false });
+            } else if (target && pos.phase !== 'TERMINE') {
                 fitView(pos, target, true);
             } else {
-                map.setView(latlng, 4, { animate: false });
+                programmatically(() => map.setView(latlng, 4, { animate: false }));
             }
-        } else if (follow && !holding && pos.phase !== 'TERMINE') {
-            if (target) {
+        } else if (follow && pos.phase !== 'TERMINE') {
+            if (autoZoom && target) {
                 fitView(pos, target, false);
-            } else {
+            } else if (pos.phase === 'EN_VOL') {
                 map.panTo(latlng, { animate: false });
             }
         }
@@ -289,27 +337,6 @@
             place.textContent = tour.stops[pos.prevIndex].name + ', ' + tour.stops[pos.prevIndex].country;
             countdownLabel.textContent = '';
             countdown.textContent = '';
-        }
-
-        remainingPoints = null;
-        if (nextAnchor && pos.phase !== 'TERMINE') {
-            remainingPoints = pos.phase === 'EN_VOL' ? [latlng] : [];
-            for (const stop of tour.stops) {
-                if (stop.t > t) {
-                    remainingPoints.push([stop.latitude, stop.longitude]);
-                    if (stop === nextAnchor) {
-                        break;
-                    }
-                }
-            }
-        }
-        pathButton.hidden = !remainingPoints;
-        if (holding) {
-            if (remainingPoints) {
-                remainingLine.setLatLngs(remainingPoints);
-            } else {
-                endHold();
-            }
         }
 
         if (nextAnchor && pos.next !== nextAnchor && pos.phase !== 'TERMINE') {

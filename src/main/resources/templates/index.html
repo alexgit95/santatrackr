@@ -27,8 +27,15 @@
 </section>
 
 <div id="toast" hidden></div>
+<section id="video-box" hidden>
+    <iframe id="video-frame" title="Vidéo d'attente du Père Noël"
+            data-src="https://www.youtube-nocookie.com/embed/5QpMfUb51I0"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <a href="https://www.youtube.com/watch?v=5QpMfUb51I0" target="_blank" rel="noopener noreferrer">Ouvrir sur YouTube</a>
+</section>
 <button id="recenter" type="button" hidden>Recentrer</button>
-<button id="path-button" type="button" hidden>Maintenir : voir le chemin restant</button>
+<button id="path-button" type="button" aria-pressed="false" hidden>Afficher le chemin restant</button>
 
 <div id="test-bar" hidden>
     <strong>MODE TEST</strong>

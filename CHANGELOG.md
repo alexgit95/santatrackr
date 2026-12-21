@@ -2,6 +2,19 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [0.5.0] - 2026-12-21
+
+### Added
+- Vidéo YouTube d'attente (`https://www.youtube.com/watch?v=5QpMfUb51I0`, intégrée via `youtube-nocookie.com`) affichée tant que la tournée n'est pas lancée : avant le décollage et lorsqu'aucune tournée n'est enregistrée. Elle n'est pas lancée automatiquement et disparaît au décollage. Un lien « Ouvrir sur YouTube » sert de secours si l'intégration est refusée.
+
+## [0.4.5] - 2026-12-21
+
+### Fixed
+- Le zoom manuel était annulé dès qu'on le relâchait (le cadrage automatique recadrait chaque seconde). Un zoom manuel est maintenant conservé : la carte suit toujours le traîneau mais au niveau choisi, et le bouton « Recentrer » réactive le cadrage automatique.
+
+### Changed
+- Le bouton du chemin restant est une bascule (« Afficher / Masquer le chemin restant ») au lieu d'un bouton à maintenir. Tant que le chemin est affiché, la carte cadre l'ensemble de ce chemin.
+
 ## [0.4.4] - 2026-12-21
 
 ### Fixed
